@@ -5,7 +5,10 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
+  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 
 const WORDS = [
     'ABOUT',
@@ -118,6 +121,13 @@ export default function WordleScreen() {
   const [letters, setLetters] = useState<string[]>(EMPTY_LETTERS);
   const inputRefs = useRef<(React.ComponentRef<typeof TextInput> | null)[]>([]);
   const guess = letters.join('');
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const headerHeight = useHeaderHeight();
+
+  // Keep the input boxes in view when the keyboard opens or a guess is added
+  const scrollToBottom = () => {
+    scrollRef.current?.scrollToEnd({ animated: true });
+  };
   const [guesses, setGuesses] = useState<GuessResult[]>([]);
   const [gameOver, setGameOver] = useState(false);
 
@@ -217,7 +227,18 @@ export default function WordleScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+      style={styles.flex}
+    >
+    <ScrollView
+      ref={scrollRef}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      onLayout={scrollToBottom}
+      onContentSizeChange={scrollToBottom}
+    >
       <Text style={styles.title}>Wordle</Text>
 
       {guesses.map((row, index) => (
@@ -294,13 +315,18 @@ export default function WordleScreen() {
           </Pressable>
         </View>
       )}
-    </View>
+    </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  flex: {
     flex: 1,
+  },
+
+  container: {
+    flexGrow: 1,
     padding: 20,
     alignItems: 'center',
   },
