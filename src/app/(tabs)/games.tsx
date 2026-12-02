@@ -2,7 +2,7 @@ import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 
 const games = [
-  { id: 'wordle', name: 'Word Game', color: '#22c55e' },
+  { id: 'wordle', name: 'Wordle', color: '#22c55e' },
   { id: 'memory', name: 'Memory Game', color: '#a855f7' },
   { id: 'reaction', name: 'Reaction Game', color: '#f59e0b' },
   { id: 'trivia', name: 'Trivia', color: '#3b82f6' },
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   },
 
   gameName: {
-    fontSize: 16,
+    fontSize: 24,
     fontWeight: '600',
     color: '#ffffff',
   },
