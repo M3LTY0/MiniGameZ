@@ -280,7 +280,7 @@ export default function WordleScreen() {
           <Text style={styles.result}>
             {won
               ? 'You  Win!'
-              : 'Word was ${answer}'}
+              : `Word was ${answer}`}
           </Text>
 
           <Pressable
