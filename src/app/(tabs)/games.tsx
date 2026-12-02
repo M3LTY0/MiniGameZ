@@ -2,10 +2,10 @@ import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 
 const games = [
-  { id: 'wordle', name: 'Word Game' },
-  { id: 'memory', name: 'Memory Game' },
-  { id: 'reaction', name: 'Reaction Game' },
-  { id: 'trivia', name: 'Trivia' },
+  { id: 'wordle', name: 'Word Game', color: '#22c55e' },
+  { id: 'memory', name: 'Memory Game', color: '#a855f7' },
+  { id: 'reaction', name: 'Reaction Game', color: '#f59e0b' },
+  { id: 'trivia', name: 'Trivia', color: '#3b82f6' },
 ];
 
 export default function GamesScreen() {
@@ -27,7 +27,7 @@ export default function GamesScreen() {
         columnWrapperStyle={styles.row}
         renderItem={({ item }) => (
           <Pressable
-            style={styles.gameBox}
+            style={[styles.gameBox, { backgroundColor: item.color }]}
             onPress={() => openGame(item.id)}
           >
             <Text style={styles.gameName}>{item.name}</Text>
@@ -59,7 +59,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 140,
     marginHorizontal: 5,
-    backgroundColor: '#e5e7eb',
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
@@ -68,5 +67,6 @@ const styles = StyleSheet.create({
   gameName: {
     fontSize: 16,
     fontWeight: '600',
+    color: '#ffffff',
   },
 });
