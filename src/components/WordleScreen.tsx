@@ -256,6 +256,7 @@ export default function WordleScreen() {
                 onChangeText={(text) => changeLetter(i, text)}
                 onKeyPress={(e) => handleKeyPress(i, e.nativeEvent.key)}
                 onSubmitEditing={submitGuess}
+                submitBehavior="submit"
                 autoCapitalize="characters"
                 autoCorrect={false}
                 selectTextOnFocus
