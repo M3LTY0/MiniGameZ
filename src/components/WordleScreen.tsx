@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -108,12 +108,16 @@ type GuessResult = {
   result: LetterStatus[];
 };
 
+const EMPTY_LETTERS = ['', '', '', '', ''];
+
 export default function WordleScreen() {
   const [answer, setAnswer] = useState(
     WORDS[Math.floor(Math.random() * WORDS.length)]
   );
 
-  const [guess, setGuess] = useState('');
+  const [letters, setLetters] = useState<string[]>(EMPTY_LETTERS);
+  const inputRefs = useRef<(React.ComponentRef<typeof TextInput> | null)[]>([]);
+  const guess = letters.join('');
   const [guesses, setGuesses] = useState<GuessResult[]>([]);
   const [gameOver, setGameOver] = useState(false);
 
@@ -159,7 +163,8 @@ export default function WordleScreen() {
     const updatedGuesses = [...guesses, newGuess];
 
     setGuesses(updatedGuesses);
-    setGuess('');
+    setLetters(EMPTY_LETTERS);
+    inputRefs.current[0]?.focus();
 
     if (upperGuess === answer) {
       setGameOver(true);
@@ -170,9 +175,36 @@ export default function WordleScreen() {
     }
   };
 
+  const changeLetter = (index: number, text: string) => {
+    // Keep only the most recently typed character, and only A–Z
+    const letter = text.slice(-1).toUpperCase().replace(/[^A-Z]/g, '');
+
+    setLetters((prev) => {
+      const next = [...prev];
+      next[index] = letter;
+      return next;
+    });
+
+    if (letter && index < 4) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyPress = (index: number, key: string) => {
+    // Backspace in an empty box clears the previous box and moves back to it
+    if (key === 'Backspace' && letters[index] === '' && index > 0) {
+      setLetters((prev) => {
+        const next = [...prev];
+        next[index - 1] = '';
+        return next;
+      });
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
   const resetGame = () => {
     setGuesses([]);
-    setGuess('');
+    setLetters(EMPTY_LETTERS);
     setGameOver(false);
 
     setAnswer(
@@ -213,15 +245,24 @@ export default function WordleScreen() {
 
       {!gameOver && (
         <>
-          <TextInput
-            value={guess}
-            onChangeText={(text) =>
-              setGuess(text.toUpperCase())
-            }
-            placeholder="Enter 5 letters"
-            maxLength={5}
-            style={styles.input}
-          />
+          <View style={styles.inputRow}>
+            {letters.map((letter, i) => (
+              <TextInput
+                key={i}
+                ref={(el) => {
+                  inputRefs.current[i] = el;
+                }}
+                value={letter}
+                onChangeText={(text) => changeLetter(i, text)}
+                onKeyPress={(e) => handleKeyPress(i, e.nativeEvent.key)}
+                onSubmitEditing={submitGuess}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                selectTextOnFocus
+                style={styles.input}
+              />
+            ))}
+          </View>
 
           <Pressable
             style={styles.button}
@@ -301,12 +342,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#333334',
   },
 
-  input: {
-    width: 200,
-    borderWidth: 1,
-    padding: 12,
+  inputRow: {
+    flexDirection: 'row',
     marginTop: 20,
+  },
+
+  input: {
+    width: 55,
+    height: 55,
+    margin: 3,
+    borderWidth: 2,
+    borderColor: '#9ca3af',
     borderRadius: 8,
+    textAlign: 'center',
+    fontSize: 24,
+    fontWeight: 'bold',
   },
 
   button: {
