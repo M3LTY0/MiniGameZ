@@ -95,7 +95,7 @@ Recorded in the [MiniGameZ-ADR](https://github.com/M3LTY0/MiniGameZ-ADR) repo:
  
 | Member | Main contributions |
 | --- | --- |
-| Jeremiah (Jerry) Lewu | Project setup, navigation, Reaction game, local storage, Stats tab, Settings and theme, ADRs |
+| Jeremiah (Jerry) Lewu | Reaction game, local storage, Stats and Settings |
 | Braden Ouellet | Wordle, Memory and Trivia games, Games screen |
 | Adil Khan | Profile screen |
 | [Member 4] | [Contributions] |
