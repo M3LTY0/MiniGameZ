@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useHeaderHeight } from 'expo-router/react-navigation';
+import { ThemeContext } from '../context/ThemeContext';
 
 const WORDS = [
     'ABOUT',
@@ -114,6 +115,7 @@ type GuessResult = {
 const EMPTY_LETTERS = ['', '', '', '', ''];
 
 export default function WordleScreen() {
+  const { colors } = useContext(ThemeContext);
   const [answer, setAnswer] = useState(
     WORDS[Math.floor(Math.random() * WORDS.length)]
   );
@@ -239,7 +241,7 @@ export default function WordleScreen() {
       onLayout={scrollToBottom}
       onContentSizeChange={scrollToBottom}
     >
-      <Text style={styles.title}>Wordle</Text>
+      <Text style={[styles.title, { color: colors.text }]}>Wordle</Text>
 
       {guesses.map((row, index) => (
         <View key={index} style={styles.row}>
@@ -281,7 +283,7 @@ export default function WordleScreen() {
                 autoCapitalize="characters"
                 autoCorrect={false}
                 selectTextOnFocus
-                style={styles.input}
+                style={[styles.input, { borderColor: colors.border, color: colors.text }]}
               />
             ))}
           </View>
@@ -299,7 +301,7 @@ export default function WordleScreen() {
 
       {gameOver && (
         <View>
-          <Text style={styles.result}>
+          <Text style={[styles.result, { color: colors.text }]}>
             {won
               ? 'You  Win!'
               : `Word was ${answer}`}

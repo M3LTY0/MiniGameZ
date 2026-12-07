@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Storage from '../lib/storage';
+import { ThemeContext } from '../context/ThemeContext';
 
 type Card = { id: number; face: string; flipped: boolean; matched: boolean };
 const CARD_FACES = ['1', '2', '3', '4', '5', '6', '7', '8'];
@@ -15,6 +16,7 @@ function makeDeck(): Card[] {
 }
 
 export default function MemoryScreen() {
+    const { colors } = useContext(ThemeContext);
     const [cards, setCards] = useState(makeDeck);
     const [selected, setSelected] = useState<number[]>([]);
     const [moves, setMoves] = useState(0);
@@ -114,8 +116,8 @@ export default function MemoryScreen() {
     return (
         <ScrollView contentContainerStyle={styles.container}>
             <View style={styles.statsRow}>
-                <Text style={styles.moves}>Moves: {moves}</Text>
-                <Text style={styles.moves}>Best: {stats.bestMoves ?? '–'}</Text>
+                <Text style={[styles.moves, { color: colors.text }]}>Moves: {moves}</Text>
+                <Text style={[styles.moves, { color: colors.text }]}>Best: {stats.bestMoves ?? '–'}</Text>
             </View>
 
             <View style={styles.grid}>
@@ -145,7 +147,7 @@ export default function MemoryScreen() {
 
             {won && (
                 <View style={styles.winBox}>
-                    <Text style={styles.winText}>You won in {moves} moves!</Text>
+                    <Text style={[styles.winText, { color: colors.text }]}>You won in {moves} moves!</Text>
                     {newBest && <Text style={styles.newBest}>New best score!</Text>}
                     <Pressable style={styles.playAgain} onPress={resetGame}>
                         <Text style={styles.playAgainText}>Play again</Text>

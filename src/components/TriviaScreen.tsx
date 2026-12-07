@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import questions from '../data/triviaQuestions';
 import * as Storage from '../lib/storage';
+import { ThemeContext } from '../context/ThemeContext';
 
 // mix up all the questions and take the first 10
 function getTenQuestions() {
@@ -10,6 +11,7 @@ function getTenQuestions() {
 }
 
 export default function TriviaScreen() {
+    const { colors } = useContext(ThemeContext);
     const [gameQuestions, setGameQuestions] = useState(getTenQuestions);
     const [number, setNumber] = useState(0);
     const [score, setScore] = useState(0);
@@ -99,10 +101,10 @@ export default function TriviaScreen() {
         return (
             <ScrollView contentContainerStyle={styles.container}>
                 <Text style={styles.title}>Game Over</Text>
-                <Text style={styles.question}>You got {score} out of 10</Text>
+                <Text style={[styles.question, { color: colors.text }]}>You got {score} out of 10</Text>
 
                 {newBest && <Text style={styles.newBest}>New best score!</Text>}
-                <Text style={styles.info}>Best score: {bestScore} / 10</Text>
+                <Text style={[styles.info, { color: colors.text }]}>Best score: {bestScore} / 10</Text>
 
                 <Pressable style={styles.nextButton} onPress={playAgain}>
                     <Text style={styles.buttonText}>Play again</Text>
@@ -115,10 +117,10 @@ export default function TriviaScreen() {
 
     return (
         <ScrollView contentContainerStyle={styles.container}>
-            <Text style={styles.info}>Question {number + 1} / 10</Text>
-            <Text style={styles.info}>Score: {score}   Best: {bestScore}</Text>
+            <Text style={[styles.info, { color: colors.text }]}>Question {number + 1} / 10</Text>
+            <Text style={[styles.info, { color: colors.text }]}>Score: {score}   Best: {bestScore}</Text>
 
-            <Text style={styles.question}>{current.question}</Text>
+            <Text style={[styles.question, { color: colors.text }]}>{current.question}</Text>
 
             {current.answers.map((answer) => (
                 <Pressable

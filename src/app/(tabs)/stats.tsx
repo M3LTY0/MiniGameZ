@@ -1,23 +1,30 @@
+import { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { ThemeContext } from '@/context/ThemeContext';
 
 export default function StatsScreen() {
+  const { colors } = useContext(ThemeContext);
+  const box = [styles.statBox, { backgroundColor: colors.backgroundElement }];
+  const label = { color: colors.textSecondary };
+  const value = [styles.value, { color: colors.text }];
+
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Your Statistics</Text>
+      <Text style={[styles.heading, { color: colors.text }]}>Your Statistics</Text>
 
-      <View style={styles.statBox}>
-        <Text>Total Games Played</Text>
-        <Text style={styles.value}>0</Text>
+      <View style={box}>
+        <Text style={label}>Total Games Played</Text>
+        <Text style={value}>0</Text>
       </View>
 
-      <View style={styles.statBox}>
-        <Text>Favourite Game</Text>
-        <Text style={styles.value}>None yet</Text>
+      <View style={box}>
+        <Text style={label}>Favourite Game</Text>
+        <Text style={value}>None yet</Text>
       </View>
 
-      <View style={styles.statBox}>
-        <Text>Games Won</Text>
-        <Text style={styles.value}>0</Text>
+      <View style={box}>
+        <Text style={label}>Games Won</Text>
+        <Text style={value}>0</Text>
       </View>
     </View>
   );
