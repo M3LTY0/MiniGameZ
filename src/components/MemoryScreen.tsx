@@ -46,6 +46,8 @@ export default function MemoryScreen() {
             bestMoves: isBest ? moves : stats.bestMoves,
         };
 
+        // runs once per win, so the extra render is fine
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setStats(next);
         setNewBest(isBest);
         Storage.set(Storage.STORAGE_KEYS.MEMORY, next).catch(() => {});
