@@ -1,56 +1,108 @@
-# Welcome to your Expo app 👋
-
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
-
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+# MiniGameZ
+ 
+Quick games, one app. MiniGameZ is an Android app built with Expo and React Native that bundles four short games for two-to-five-minute breaks, and keeps your stats on your phone.
+ 
+Built for CPRG 303 (Mobile Application Development) at SAIT.
+ 
+## Features
+ 
+| Game | How it works | What's saved |
+| --- | --- | --- |
+| **Wordle** | Guess the five-letter word in six tries. Green = right spot, yellow = in the word. | Games played, games won |
+| **Reaction** | Wait for green, then tap as fast as you can. Tapping early shows "Too early!" | Rounds played, best time, last 10 times |
+| **Memory** | Flip cards to match all eight pairs in as few moves as possible. | Games won, fewest moves |
+| **Trivia** | Ten random multiple-choice questions per round. | Rounds played, best score |
+ 
+The rest of the app:
+ 
+- **Stats tab:** totals across all games, favourite (most-played) game, and a breakdown per game. It reloads every time you open it.
+- **Profile:** username (at least 3 characters), favourite game and a short bio, saved on the device.
+- **Settings:** light, dark or system theme, reset stats per game or all at once, reset profile, and an About section.
+ 
+All data stays on the device. There are no accounts and no server.
+ 
+## Tech stack
+ 
+- [Expo](https://expo.dev) SDK 58 (managed workflow)
+- React Native 0.88 with TypeScript
+- [Expo Router](https://docs.expo.dev/router/introduction/) for file-based navigation (tabs + stacks)
+- [AsyncStorage](https://react-native-async-storage.github.io/async-storage/) for local data
+- React Context for the app-wide theme
+ 
+## Getting started
+ 
+You need [Node.js](https://nodejs.org) (LTS) and either an Android phone with [Expo Go](https://expo.dev/go) (SDK 58) or an Android emulator.
+ 
 ```bash
-npm run reset-project
+git clone https://github.com/M3LTY0/MiniGameZ.git
+cd MiniGameZ
+npm install
+npx expo start
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+ 
+Then scan the QR code with Expo Go, or press `a` to open the Android emulator. If your phone can't reach your computer on the same Wi-Fi, try `npx expo start --tunnel`.
+ 
+### Useful commands
+ 
+```bash
+npx expo lint      # lint
+npx tsc --noEmit   # type check
+```
+ 
+## Project structure
+ 
+```
+src/
+├── app/                    # Screens (Expo Router: every file is a route)
+│   ├── _layout.tsx         # Root stack + theme provider
+│   ├── index.tsx           # Redirects to the Games tab
+│   ├── (tabs)/
+│   │   ├── games.tsx       # Game picker
+│   │   ├── stats.tsx       # Stats across all games
+│   │   └── profile/        # Profile + Settings (stack)
+│   └── game/[id].tsx       # One dynamic route that renders any game by id
+├── components/             # The four game screens
+├── context/ThemeContext.tsx
+├── data/triviaQuestions.ts
+└── lib/                    # Storage helpers: game stats, profile, settings
+```
+ 
+Adding a game means one component in `components/` plus one `case` in `game/[id].tsx`.
+ 
+## How data is stored
+ 
+Each game saves a small JSON object under its own AsyncStorage key through `src/lib/storage.ts`:
+ 
+| Key | Shape |
+| --- | --- |
+| `wordle` | `{ played, won }` |
+| `reaction` | `{ played, bestTime, times[] }` |
+| `memory` | `{ played, bestMoves }` |
+| `trivia` | `{ played, bestScore }` |
+ 
+The profile and theme choice are saved under `profile` and `themePreference`. AsyncStorage isn't encrypted, so the app only stores scores and preferences, never sensitive data.
+ 
+## Architecture decisions
+ 
+Recorded in the [MiniGameZ-ADR](https://github.com/M3LTY0/MiniGameZ-ADR) repo:
+ 
+1. React Native + Expo as the framework
+2. Expo Router for navigation
+3. No special hardware: touchscreen only, no permissions
+4. AsyncStorage for local data
+ 
+## Team
+ 
+| Member | Main contributions |
+| --- | --- |
+| Jeremiah (Jerry) Lewu | Project setup, navigation, Reaction game, local storage, Stats tab, Settings and theme, ADRs |
+| Braden Ouellet | Wordle, Memory and Trivia games, Games screen |
+| Adil Khan | Profile screen |
+| [Member 4] | [Contributions] |
+ 
+## Credits
+ 
+- Trivia questions from [Open Trivia DB](https://opentdb.com), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Wordle game concept by The New York Times
+- Project started from the `create-expo-app` template; default Expo icons and splash screen
+ 
