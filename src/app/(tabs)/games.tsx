@@ -1,5 +1,7 @@
+import { useContext } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { ThemeContext } from '@/context/ThemeContext';
 
 const games = [
   { id: 'wordle', name: 'Wordle', color: '#22c55e' },
@@ -9,6 +11,8 @@ const games = [
 ];
 
 export default function GamesScreen() {
+  const { colors } = useContext(ThemeContext);
+
   const openGame = (id: string) => {
     router.push({
       pathname: '/game/[id]',
@@ -18,7 +22,7 @@ export default function GamesScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Available Games</Text>
+      <Text style={[styles.heading, { color: colors.text }]}>Available Games</Text>
 
       <FlatList
         data={games}

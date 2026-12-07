@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,7 +11,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { ThemeContext } from '@/context/ThemeContext';
 import {
   BIO_MAX,
   DEFAULT_PROFILE,
@@ -33,13 +34,18 @@ export default function ProfileScreen() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  // Load the saved profile once when the screen opens.
-  useEffect(() => {
-    getProfile().then((saved) => {
-      setProfile(saved);
-      setLoading(false);
-    });
-  }, []);
+  const { colors } = useContext(ThemeContext);
+
+  // Load the saved profile each time the screen is shown, so a reset made
+  // in Settings shows up straight away when coming back.
+  useFocusEffect(
+    useCallback(() => {
+      getProfile().then((saved) => {
+        setProfile(saved);
+        setLoading(false);
+      });
+    }, [])
+  );
 
   // Updates one field and clears any old message.
   const updateField = (field: keyof Profile, value: string) => {
@@ -85,6 +91,12 @@ export default function ProfileScreen() {
     ]);
   };
 
+  const inputColors = {
+    backgroundColor: colors.background,
+    borderColor: colors.border,
+    color: colors.text,
+  };
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -103,15 +115,18 @@ export default function ProfileScreen() {
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{getInitials(profile.username)}</Text>
           </View>
-          <Text style={styles.username}>{profile.username.trim() || 'New player'}</Text>
-          <Text style={styles.subText}>Favourite game: {profile.favouriteGame}</Text>
-          {profile.bio.trim() !== '' && <Text style={styles.bioText}>{profile.bio}</Text>}
+          <Text style={[styles.username, { color: colors.text }]}>{profile.username.trim() || 'New player'}</Text>
+          <Text style={[styles.subText, { color: colors.textSecondary }]}>Favourite game: {profile.favouriteGame}</Text>
+          {profile.bio.trim() !== '' && <Text style={[styles.bioText, { color: colors.textSecondary }]}>{profile.bio}</Text>}
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.label}>Username</Text>
+        <View
+          style={[styles.card, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}
+        >
+          <Text style={[styles.label, { color: colors.text }]}>Username</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, inputColors]}
+            placeholderTextColor={colors.textSecondary}
             value={profile.username}
             onChangeText={(text) => updateField('username', text)}
             placeholder="Choose a username"
@@ -121,34 +136,37 @@ export default function ProfileScreen() {
             returnKeyType="done"
           />
 
-          <Text style={styles.label}>Favourite game</Text>
+          <Text style={[styles.label, { color: colors.text }]}>Favourite game</Text>
           <View style={styles.chipRow}>
             {GAME_OPTIONS.map((game) => {
               const selected = profile.favouriteGame === game;
               return (
                 <Pressable
                   key={game}
-                  style={[styles.chip, selected && styles.chipSelected]}
+                  style={[styles.chip, { borderColor: colors.border }, selected && styles.chipSelected]}
                   onPress={() => updateField('favouriteGame', game)}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                 >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{game}</Text>
+                  <Text
+                    style={[styles.chipText, { color: colors.text }, selected && styles.chipTextSelected]}
+                  >{game}</Text>
                 </Pressable>
               );
             })}
           </View>
 
-          <Text style={styles.label}>About you (optional)</Text>
+          <Text style={[styles.label, { color: colors.text }]}>About you (optional)</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, inputColors]}
+            placeholderTextColor={colors.textSecondary}
             value={profile.bio}
             onChangeText={(text) => updateField('bio', text)}
             placeholder="A short line"
             maxLength={BIO_MAX}
             returnKeyType="done"
           />
-          <Text style={styles.counter}>
+          <Text style={[styles.counter, { color: colors.textSecondary }]}>
             {profile.bio.length}/{BIO_MAX}
           </Text>
 

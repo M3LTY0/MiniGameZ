@@ -36,6 +36,16 @@ export const set = async (key: string, value: GameStats): Promise<void> => {
   await AsyncStorage.setItem(key, JSON.stringify(value));
 };
 
+// Deletes the saved stats for one game.
+export const clear = async (key: string): Promise<void> => {
+  await AsyncStorage.removeItem(key);
+};
+
+// Deletes the saved stats for every game.
+export const clearAll = async (): Promise<void> => {
+  await AsyncStorage.multiRemove(Object.values(STORAGE_KEYS));
+};
+
 export const get = async<T>(key: string): Promise< T|null> =>{
     const data = await AsyncStorage.getItem(key);
     if(!data){
