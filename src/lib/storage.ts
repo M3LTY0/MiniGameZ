@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export const STORAGE_KEYS = {
   WORDLE: "wordle",
   REACTION: "reaction",
+  MEMORY: "memory",
 } as const;
 
 export interface WordleStats {
@@ -16,7 +17,12 @@ export interface ReactionStats{
 
 }
 
-export type GameStats = WordleStats | ReactionStats
+export interface MemoryStats {
+    played: number;
+    bestMoves: number | null; // null until the first win
+}
+
+export type GameStats = WordleStats | ReactionStats | MemoryStats
 
 
 
