@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { ThemeContext } from '../context/ThemeContext';
+import * as Storage from '../lib/storage';
 
 const WORDS = [
     'ABOUT',
@@ -117,6 +118,7 @@ const EMPTY_LETTERS = ['', '', '', '', ''];
 export default function WordleScreen() {
   const { colors } = useContext(ThemeContext);
   const [answer, setAnswer] = useState(
+    // eslint-disable-next-line react-hooks/purity
     WORDS[Math.floor(Math.random() * WORDS.length)]
   );
 
@@ -132,6 +134,16 @@ export default function WordleScreen() {
   };
   const [guesses, setGuesses] = useState<GuessResult[]>([]);
   const [gameOver, setGameOver] = useState(false);
+  const [stats, setStats] = useState<Storage.WordleStats>({ played: 0, won: 0 });
+
+  //load saved stats when the screen opens
+  useEffect(() => {
+    Storage.get<Storage.WordleStats>(Storage.STORAGE_KEYS.WORDLE)
+      .then((saved) => {
+        if (saved) setStats(saved);
+      })
+      .catch(() => {}); //no saved stats is fine, keep the defaults
+  }, []);
 
   const checkWord = (
     word: string
@@ -178,13 +190,21 @@ export default function WordleScreen() {
     setLetters(EMPTY_LETTERS);
     inputRefs.current[0]?.focus();
 
-    if (upperGuess === answer) {
+    const isWin = upperGuess === answer;
+    if (isWin || updatedGuesses.length >= 6) {
       setGameOver(true);
+      saveGame(isWin);
     }
+  };
 
-    if (updatedGuesses.length >= 6) {
-      setGameOver(true);
-    }
+  //record one finished game and save it
+  const saveGame = (isWin: boolean) => {
+    const next: Storage.WordleStats = {
+      played: stats.played + 1,
+      won: stats.won + (isWin ? 1 : 0),
+    };
+    setStats(next);
+    Storage.set(Storage.STORAGE_KEYS.WORDLE, next).catch(() => {});
   };
 
   const changeLetter = (index: number, text: string) => {
