@@ -4,6 +4,7 @@ export const STORAGE_KEYS = {
   WORDLE: "wordle",
   REACTION: "reaction",
   MEMORY: "memory",
+  TRIVIA: "trivia",
 } as const;
 
 export interface WordleStats {
@@ -22,7 +23,12 @@ export interface MemoryStats {
     bestMoves: number | null; // null until the first win
 }
 
-export type GameStats = WordleStats | ReactionStats | MemoryStats
+export interface TriviaStats {
+    played: number;
+    bestScore: number;
+}
+
+export type GameStats = WordleStats | ReactionStats | MemoryStats | TriviaStats
 
 
 
